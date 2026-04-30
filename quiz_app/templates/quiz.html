@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Question {{ q_num }} – QuizMaster</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="quiz-page">
+
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+
+  <div class="quiz-container">
+
+    <!-- Top bar: progress + timer -->
+    <div class="quiz-topbar">
+      <a href="{{ url_for('home') }}" class="quit-btn">✕ Quit</a>
+
+      <div class="progress-wrap">
+        <div class="progress-bar">
+          <!-- Progress: fill based on current question number -->
+          <div class="progress-fill" style="width: {{ (q_num / total * 100)|int }}%"></div>
+        </div>
+        <span class="progress-text">{{ q_num }} / {{ total }}</span>
+      </div>
+
+      <!-- Countdown Timer -->
+      <div class="timer-box" id="timerBox">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+        </svg>
+        <span id="timerDisplay">30</span>s
+      </div>
+    </div>
+
+    <!-- Question Card -->
+    <div class="question-card" id="questionCard">
+
+      <!-- Question number label -->
+      <p class="q-label">QUESTION {{ q_num }}</p>
+
+      <!-- Question text -->
+      <h2 class="q-text">{{ question.question }}</h2>
+
+      <!-- Error message if no answer selected -->
+      {% if error %}
+        <div class="error-banner">{{ error }}</div>
+      {% endif %}
+
+      <!-- Answer form -->
+      <form method="POST" action="{{ url_for('quiz') }}" id="quizForm">
+
+        <div class="options-grid">
+          {% for option in question.options %}
+          <label class="option-label" for="opt_{{ loop.index }}">
+            <input
+              type="radio"
+              name="answer"
+              id="opt_{{ loop.index }}"
+              value="{{ option }}"
+              class="option-radio"
+            />
+            <div class="option-card">
+              <span class="option-letter">{{ ['A', 'B', 'C', 'D'][loop.index0] }}</span>
+              <span class="option-text">{{ option }}</span>
+            </div>
+          </label>
+          {% endfor %}
+        </div>
+
+        <!-- Submit button -->
+        <button type="submit" class="btn-next" id="nextBtn">
+          {% if q_num == total %}
+            🏁 Finish Quiz
+          {% else %}
+            Next Question →
+          {% endif %}
+        </button>
+
+      </form>
+    </div>
+
+  </div>
+
+  <!-- ── JavaScript: Timer + UX ── -->
+  <script>
+    // ── Countdown Timer ──────────────────────────
+    let timeLeft = 30;
+    const display = document.getElementById('timerDisplay');
+    const timerBox = document.getElementById('timerBox');
+    const form = document.getElementById('quizForm');
+
+    const countdown = setInterval(() => {
+      timeLeft--;
+      display.textContent = timeLeft;
+
+      // Turn red in last 10 seconds
+      if (timeLeft <= 10) {
+        timerBox.classList.add('timer-warning');
+      }
+
+      // Auto-submit when time runs out
+      if (timeLeft <= 0) {
+        clearInterval(countdown);
+        // If nothing selected, pick a blank value so server shows error?
+        // Actually we auto-submit — the server validates and shows message
+        form.submit();
+      }
+    }, 1000);
+
+    // ── Option selection styling ─────────────────
+    const radios = document.querySelectorAll('.option-radio');
+    const optionCards = document.querySelectorAll('.option-card');
+
+    radios.forEach((radio, i) => {
+      radio.addEventListener('change', () => {
+        // Remove selected class from all
+        optionCards.forEach(c => c.classList.remove('selected'));
+        // Add to chosen one
+        optionCards[i].classList.add('selected');
+      });
+    });
+
+    // ── Animate card on load ─────────────────────
+    document.getElementById('questionCard').classList.add('animate-in');
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>QuizMaster – Test Your Knowledge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="home-page">
+
+  <!-- Animated background blobs -->
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+
+  <div class="home-container">
+
+    <div class="home-card">
+      <!-- Badge -->
+      <div class="badge">🧠 Brain Challenge</div>
+
+      <!-- Title -->
+      <h1 class="home-title">QUIZ<span class="accent">MASTER</span></h1>
+      <p class="home-subtitle">How sharp is your mind today?</p>
+
+      <!-- Stats strip -->
+      <div class="stats-strip">
+        <div class="stat">
+          <span class="stat-num">{{ total }}</span>
+          <span class="stat-label">Questions</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat">
+          <span class="stat-num">30s</span>
+          <span class="stat-label">Per Question</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat">
+          <span class="stat-num">8</span>
+          <span class="stat-label">Topics</span>
+        </div>
+      </div>
+
+      <!-- Topics preview -->
+      <div class="topics">
+        <span class="topic-chip">🌍 Geography</span>
+        <span class="topic-chip">🔬 Science</span>
+        <span class="topic-chip">📖 Literature</span>
+        <span class="topic-chip">💻 Tech</span>
+        <span class="topic-chip">🌊 Nature</span>
+        <span class="topic-chip">🏆 General</span>
+      </div>
+
+      <!-- Start button -->
+      <a href="{{ url_for('quiz') }}" class="btn-start">
+        <span>START QUIZ</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="5" y1="12" x2="19" y2="12"/>
+          <polyline points="12 5 19 12 12 19"/>
+        </svg>
+      </a>
+
+      <p class="disclaimer">No sign-up required · Instant results</p>
+    </div>
+
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Your Results – QuizMaster</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="result-page">
+
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+
+  <div class="result-container">
+
+    <!-- Score Card -->
+    <div class="score-card {{ grade_class }}">
+
+      <div class="score-icon">
+        {% if grade_class == 'excellent' %}🏆
+        {% elif grade_class == 'great' %}🎯
+        {% elif grade_class == 'good' %}👍
+        {% else %}📚{% endif %}
+      </div>
+
+      <h1 class="result-title">{{ grade }}</h1>
+
+      <!-- Circular Score Display -->
+      <div class="score-circle">
+        <svg viewBox="0 0 120 120" class="score-svg">
+          <!-- Background circle -->
+          <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="8"/>
+          <!-- Progress arc — 314 is approx circumference of r=50 circle -->
+          <circle
+            cx="60" cy="60" r="50"
+            fill="none"
+            stroke="white"
+            stroke-width="8"
+            stroke-linecap="round"
+            stroke-dasharray="314"
+            stroke-dashoffset="{{ (314 * (1 - percentage / 100))|int }}"
+            transform="rotate(-90 60 60)"
+            class="score-arc"
+          />
+        </svg>
+        <div class="score-inner">
+          <span class="score-num">{{ score }}</span>
+          <span class="score-denom">/ {{ total }}</span>
+        </div>
+      </div>
+
+      <p class="score-pct">{{ percentage }}% Correct</p>
+
+      <!-- Action buttons -->
+      <div class="result-actions">
+        <a href="{{ url_for('home') }}" class="btn-restart">🔄 Restart Quiz</a>
+      </div>
+    </div>
+
+    <!-- Answer Review Section -->
+    <div class="review-section">
+      <h2 class="review-title">📋 Answer Review</h2>
+
+      {% for item in answers %}
+      <div class="review-item {{ 'correct' if item.is_correct else 'incorrect' }}">
+
+        <div class="review-header">
+          <span class="review-badge">{{ '✓' if item.is_correct else '✗' }}</span>
+          <p class="review-question">Q{{ loop.index }}. {{ item.question }}</p>
+        </div>
+
+        <div class="review-answers">
+          <div class="review-answer your-answer">
+            <span class="answer-label">Your answer:</span>
+            <span class="answer-val">{{ item.selected }}</span>
+          </div>
+
+          {% if not item.is_correct %}
+          <div class="review-answer correct-answer">
+            <span class="answer-label">Correct answer:</span>
+            <span class="answer-val">{{ item.correct }}</span>
+          </div>
+          {% endif %}
+        </div>
+
+      </div>
+      {% endfor %}
+    </div>
+
+  </div>
+
+  <!-- Confetti burst for excellent scores -->
+  {% if grade_class == 'excellent' %}
+  <script>
+    // Simple confetti using CSS animation spawning
+    (function() {
+      const colors = ['#FFD700','#FF6B6B','#4ECDC4','#45B7D1','#96CEB4','#FFEAA7'];
+      for (let i = 0; i < 60; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.cssText = `
+          left: ${Math.random() * 100}vw;
+          background: ${colors[Math.floor(Math.random() * colors.length)]};
+          animation-delay: ${Math.random() * 2}s;
+          animation-duration: ${2 + Math.random() * 2}s;
+          width: ${6 + Math.random() * 8}px;
+          height: ${6 + Math.random() * 8}px;
+          border-radius: ${Math.random() > 0.5 ? '50%' : '2px'};
+        `;
+        document.body.appendChild(el);
+      }
+    })();
+  </script>
+  {% endif %}
+
+</body>
+</html>
